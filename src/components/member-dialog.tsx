@@ -135,7 +135,7 @@ function MemberForm({
                 setSlug(event.target.value)
               }}
               placeholder="josue"
-              className="h-8 w-full min-w-0 bg-transparent text-sm outline-none"
+              className="h-8 w-full min-w-0 bg-transparent text-base outline-none sm:text-sm"
             />
           </div>
           <p className="text-muted-foreground text-xs">

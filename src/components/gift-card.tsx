@@ -113,7 +113,7 @@ export function GiftCard({
         <div className="relative z-10 mt-auto">
           <h3
             className={cn(
-              'font-serif-display line-clamp-2 leading-[1.08] font-semibold tracking-tight text-xmas-ink',
+              'font-serif-display line-clamp-2 leading-[1.08] font-semibold tracking-tight break-words text-xmas-ink',
               large ? 'text-[1.5rem] sm:text-[1.8rem]' : 'text-[1.05rem] sm:text-[1.15rem]',
             )}
           >

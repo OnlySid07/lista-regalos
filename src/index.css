@@ -103,12 +103,21 @@
   * {
     @apply border-border outline-ring/50;
     }
+  html {
+    @apply font-sans;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    }
   body {
     @apply bg-background text-foreground;
     background-color: var(--xmas-red);
-    }
-  html {
-    @apply font-sans;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
     }
 }
 

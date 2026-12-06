@@ -196,7 +196,7 @@ export default function MemberList() {
             <GiftIcon className="size-7 text-xmas-ink" strokeWidth={1.5} />
           </div>
           <p className="xmas-eyebrow mt-4">Lista de regalos</p>
-          <h1 className="font-script mt-4 text-[clamp(2.6rem,6.8vw,5rem)] leading-[0.9] text-balance text-xmas-cream drop-shadow-[0_3px_0_rgba(80,5,16,0.3)]">
+          <h1 className="font-script mt-4 max-w-full text-[clamp(2.6rem,6.8vw,5rem)] leading-[0.9] text-balance break-words text-xmas-cream drop-shadow-[0_3px_0_rgba(80,5,16,0.3)]">
             Los regalos de {member.name}
           </h1>
           <p className="mt-3 flex items-center gap-1.5 text-sm text-xmas-cream/80">
