@@ -1,70 +1,63 @@
 import { Link } from 'react-router-dom'
-import { PencilIcon, Trash2Icon, UserRoundIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { CopyButton } from '@/components/copy-button'
-import { initials } from '@/lib/format'
+import { ArrowRightIcon, SnowflakeIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import type { Member } from '@/lib/types'
 
 type MemberCardProps = {
   member: Member
   giftCount: number
-  onEdit?: () => void
-  onDelete?: () => void
+  dayNumber?: number
+  large?: boolean
+  className?: string
 }
 
-export function MemberCard({ member, giftCount, onEdit, onDelete }: MemberCardProps) {
-  const shareUrl = `${window.location.origin}/lista/${member.slug}`
-
+export function MemberCard({
+  member,
+  giftCount,
+  dayNumber = 1,
+  large = false,
+  className,
+}: MemberCardProps) {
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex items-start gap-3">
-        <div className="bg-muted flex size-11 shrink-0 items-center justify-center rounded-full text-lg">
-          {member.emoji ?? initials(member.name)}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-medium">{member.name}</h3>
-          <p className="text-muted-foreground truncate text-sm">
-            /lista/{member.slug}
-          </p>
-        </div>
-        <Badge variant="secondary" className="shrink-0">
-          {giftCount} {giftCount === 1 ? 'regalo' : 'regalos'}
-        </Badge>
-      </div>
+    <article className={cn('stamp', className)}>
+      <div className="stamp-inner relative p-3">
+        <SnowflakeIcon
+          aria-hidden
+          strokeWidth={1}
+          className="stamp-illustration pointer-events-none absolute -right-7 -bottom-8 size-32 rotate-12 sm:size-40"
+        />
 
-      <div className="flex items-center gap-2">
-        <Button asChild variant="outline" size="sm" className="flex-1">
-          <Link to={`/lista/${member.slug}`}>
-            <UserRoundIcon />
+        <div className="relative z-10 flex items-start justify-between gap-2">
+          <span className="stamp-day">{String(dayNumber).padStart(2, '0')}</span>
+          <span className="xmas-tag">
+            {giftCount} {giftCount === 1 ? 'regalo' : 'regalos'}
+          </span>
+        </div>
+
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-1 py-2 text-center">
+          <h3
+            title={member.name}
+            className={cn(
+              'font-serif-display line-clamp-2 leading-[0.95] font-semibold tracking-tight text-balance break-words text-xmas-ink',
+              large ? 'text-[2.3rem] sm:text-[2.9rem]' : 'text-[1.55rem] sm:text-[1.85rem]',
+            )}
+          >
+            {member.name}
+          </h3>
+          <span aria-hidden className="mt-2 h-px w-8 bg-xmas-ink/25" />
+        </div>
+
+        <div className="relative z-10">
+          <Link
+            to={`/lista/${member.slug}`}
+            className="xmas-card-button"
+            aria-label={`Ver la lista de ${member.name}`}
+          >
             Ver lista
+            <ArrowRightIcon className="size-3.5" />
           </Link>
-        </Button>
-        <CopyButton value={shareUrl} size="icon-sm" label="Copiar link" />
-        {onEdit ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onEdit}
-            aria-label={`Editar ${member.name}`}
-          >
-            <PencilIcon />
-          </Button>
-        ) : null}
-        {onDelete ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onDelete}
-            aria-label={`Eliminar ${member.name}`}
-            className="text-destructive hover:text-destructive"
-          >
-            <Trash2Icon />
-          </Button>
-        ) : null}
+        </div>
       </div>
-    </div>
+    </article>
   )
 }

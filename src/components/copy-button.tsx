@@ -9,7 +9,7 @@ type CopyButtonProps = {
   label?: string
   className?: string
   variant?: 'default' | 'outline' | 'ghost'
-  size?: 'default' | 'sm' | 'icon' | 'icon-sm'
+  size?: 'default' | 'sm' | 'icon' | 'icon-xs' | 'icon-sm'
 }
 
 export function CopyButton({
@@ -42,7 +42,7 @@ export function CopyButton({
       aria-label={label}
     >
       {copied ? <CheckIcon /> : <Link2Icon />}
-      {size === 'icon' || size === 'icon-sm' ? null : label}
+      {size === 'icon' || size === 'icon-xs' || size === 'icon-sm' ? null : label}
     </Button>
   )
 }

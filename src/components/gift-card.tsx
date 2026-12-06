@@ -1,90 +1,197 @@
 import { useState } from 'react'
-import { ExternalLinkIcon, GiftIcon, ImageOffIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  BellIcon,
+  CandyCaneIcon,
+  ChurchIcon,
+  CookieIcon,
+  ExternalLinkIcon,
+  GiftIcon,
+  HeartIcon,
+  ImageOffIcon,
+  PackageIcon,
+  PartyPopperIcon,
+  PencilIcon,
+  SnowflakeIcon,
+  SparklesIcon,
+  StarIcon,
+  Trash2Icon,
+  TreePineIcon,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { formatPrice } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import type { Gift } from '@/lib/types'
+
+const DAY_ICONS = [
+  GiftIcon,
+  StarIcon,
+  TreePineIcon,
+  SnowflakeIcon,
+  CandyCaneIcon,
+  BellIcon,
+  CookieIcon,
+  HeartIcon,
+  SparklesIcon,
+  PackageIcon,
+  PartyPopperIcon,
+  ChurchIcon,
+]
 
 type GiftCardProps = {
   gift: Gift
+  dayNumber?: number
+  large?: boolean
+  className?: string
   onEdit?: () => void
   onDelete?: () => void
+  onMoveUp?: () => void
+  onMoveDown?: () => void
+  canMoveUp?: boolean
+  canMoveDown?: boolean
 }
 
-export function GiftCard({ gift, onEdit, onDelete }: GiftCardProps) {
+export function GiftCard({
+  gift,
+  dayNumber = 1,
+  large = false,
+  className,
+  onEdit,
+  onDelete,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp = true,
+  canMoveDown = true,
+}: GiftCardProps) {
   const [imageBroken, setImageBroken] = useState(false)
   const price = formatPrice(gift.price)
+  const IllustrationIcon = DAY_ICONS[(dayNumber - 1) % DAY_ICONS.length]
 
   return (
-    <div className="group bg-card flex h-full flex-col overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md">
-      <div className="bg-muted relative aspect-4/3 w-full overflow-hidden">
-        {gift.imageUrl && !imageBroken ? (
-          <img
-            src={gift.imageUrl}
-            alt={gift.title}
-            loading="lazy"
-            onError={() => setImageBroken(true)}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-2">
-            {imageBroken ? <ImageOffIcon className="size-6" /> : <GiftIcon className="size-6" />}
-            <span className="text-xs">Sin imagen</span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="leading-snug font-medium">{gift.title}</h3>
-          {price ? <Badge variant="secondary">{price}</Badge> : null}
+    <article className={cn('stamp group/card', className)}>
+      <div className="stamp-inner relative p-3">
+        <div className="relative z-10 flex items-start justify-between gap-2">
+          <span className="stamp-day">{String(dayNumber).padStart(2, '0')}</span>
+          {price ? <span className="xmas-tag max-w-[70%] truncate">{price}</span> : null}
         </div>
 
-        {gift.note ? (
-          <p className="text-muted-foreground line-clamp-3 text-sm">{gift.note}</p>
-        ) : (
-          <span />
-        )}
-
-        <div className="mt-auto flex items-center gap-2 pt-2">
-          {gift.url ? (
-            <Button asChild variant="outline" size="sm" className="flex-1">
-              <a href={gift.url} target="_blank" rel="noreferrer noopener">
-                Ver regalo
-                <ExternalLinkIcon />
-              </a>
-            </Button>
+        <div className="relative my-2.5 flex min-h-24 flex-1 items-center justify-center overflow-hidden rounded-[2px] border border-xmas-ink/20 bg-xmas-cream/45 bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.6),transparent_58%)] p-1.5">
+          {gift.imageUrl && !imageBroken ? (
+            <img
+              src={gift.imageUrl}
+              alt={gift.title}
+              loading="lazy"
+              onError={() => setImageBroken(true)}
+              className="h-full w-full object-contain transition-transform duration-500 group-hover/card:scale-[1.03]"
+            />
           ) : (
-            <Button variant="outline" size="sm" className="flex-1" disabled>
-              Sin link
-            </Button>
+            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.55),transparent_58%)]">
+              <SnowflakeIcon
+                aria-hidden
+                strokeWidth={0.8}
+                className="stamp-illustration absolute -right-4 -bottom-4 size-24 rotate-12"
+              />
+              {imageBroken ? (
+                <ImageOffIcon
+                  className={large ? 'size-16 text-xmas-ink/30' : 'size-8 text-xmas-ink/30'}
+                  strokeWidth={1.4}
+                />
+              ) : (
+                <IllustrationIcon
+                  className={cn(
+                    'text-xmas-ink/40',
+                    large ? 'size-16 sm:size-20' : 'size-9 sm:size-10',
+                  )}
+                  strokeWidth={1.1}
+                />
+              )}
+            </div>
           )}
+        </div>
 
-          {onEdit ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={onEdit}
-              aria-label={`Editar ${gift.title}`}
-            >
-              <PencilIcon />
-            </Button>
+        <div className="relative z-10 mt-auto">
+          <h3
+            className={cn(
+              'font-serif-display line-clamp-2 leading-[1.08] font-semibold tracking-tight text-xmas-ink',
+              large ? 'text-[1.5rem] sm:text-[1.8rem]' : 'text-[1.05rem] sm:text-[1.15rem]',
+            )}
+          >
+            {gift.title}
+          </h3>
+          {gift.note ? (
+            <p className="stamp-note mt-1 line-clamp-1 text-[0.66rem] leading-snug">{gift.note}</p>
           ) : null}
-          {onDelete ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={onDelete}
-              aria-label={`Eliminar ${gift.title}`}
-              className="text-destructive hover:text-destructive"
-            >
-              <Trash2Icon />
-            </Button>
-          ) : null}
+
+          <div className="mt-1.5 flex items-center gap-0">
+            {gift.url ? (
+              <a
+                href={gift.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="stamp-card-link mr-auto"
+              >
+                Ver
+                <ExternalLinkIcon className="size-3" />
+              </a>
+            ) : (
+              <span className="stamp-note mr-auto text-[0.6rem] font-semibold tracking-[0.12em] uppercase">
+                Sin link
+              </span>
+            )}
+
+            <div className="flex items-center gap-0 rounded-full bg-xmas-cream/60 p-0.5">
+              {onMoveUp ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Subir en la lista"
+                  disabled={!canMoveUp}
+                  onClick={onMoveUp}
+                >
+                  <ArrowUpIcon />
+                </Button>
+              ) : null}
+              {onMoveDown ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Bajar en la lista"
+                  disabled={!canMoveDown}
+                  onClick={onMoveDown}
+                >
+                  <ArrowDownIcon />
+                </Button>
+              ) : null}
+              {onEdit ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={onEdit}
+                  aria-label={`Editar ${gift.title}`}
+                >
+                  <PencilIcon />
+                </Button>
+              ) : null}
+              {onDelete ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={onDelete}
+                  aria-label={`Eliminar ${gift.title}`}
+                  className="text-destructive hover:text-destructive"
+                >
+                  <Trash2Icon />
+                </Button>
+              ) : null}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </article>
   )
 }

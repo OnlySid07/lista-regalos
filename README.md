@@ -145,7 +145,7 @@ src/
     og.ts        extracción de imagen/título/precio desde el link
     slug.ts      slugs y normalización de URLs
     format.ts    formato de precio e iniciales
-  components/    dialogs, cards, provider del PIN
+  components/    dialogs, cards y provider del PIN
   pages/
     home.tsx        /            listado de integrantes
     member-list.tsx /lista/:slug lista pública de un integrante

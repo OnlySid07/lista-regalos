@@ -15,8 +15,6 @@ import { createMember, updateMember } from '@/lib/db'
 import { slugify } from '@/lib/slug'
 import type { Member } from '@/lib/types'
 
-const EMOJIS = ['🎁', '🎂', '🎉', '👑', '✨', '🚀', '🎈', '🐻']
-
 type MemberDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -67,7 +65,6 @@ function MemberForm({
 }) {
   const [name, setName] = useState(member?.name ?? '')
   const [slug, setSlug] = useState(member?.slug ?? '')
-  const [emoji, setEmoji] = useState(member?.emoji ?? '')
   const [slugTouched, setSlugTouched] = useState(Boolean(member))
   const [saving, setSaving] = useState(false)
 
@@ -94,14 +91,12 @@ function MemberForm({
         await updateMember(member.id, {
           name: trimmedName,
           slug: finalSlug,
-          emoji: emoji.trim() || null,
         })
         toast.success('Integrante actualizado')
       } else {
         await createMember({
           name: trimmedName,
           slug: finalSlug,
-          emoji: emoji.trim() || null,
         })
         toast.success('Integrante agregado')
       }
@@ -146,32 +141,6 @@ function MemberForm({
           <p className="text-muted-foreground text-xs">
             Se genera solo a partir del nombre. Puedes cambiarlo.
           </p>
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor="member-emoji">Emoji</Label>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {EMOJIS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setEmoji(option)}
-                className={`size-8 rounded-lg border text-base transition-colors ${
-                  emoji === option ? 'border-ring bg-muted' : 'border-input hover:bg-muted/50'
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-            <Input
-              id="member-emoji"
-              value={emoji}
-              onChange={(event) => setEmoji(event.target.value)}
-              placeholder="Opcional"
-              maxLength={4}
-              className="h-8 w-24"
-            />
-          </div>
         </div>
       </div>
 

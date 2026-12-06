@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeftIcon, Loader2Icon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  ArrowLeftIcon,
+  GiftIcon,
+  Loader2Icon,
+  PencilIcon,
+  PlusIcon,
+  SnowflakeIcon,
+  Trash2Icon,
+  TreePineIcon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { useAdmin } from '@/components/admin-provider'
 import { ConfirmDelete } from '@/components/confirm-delete'
@@ -8,14 +17,29 @@ import { CopyButton } from '@/components/copy-button'
 import { GiftCard } from '@/components/gift-card'
 import { GiftDialog } from '@/components/gift-dialog'
 import { MemberDialog } from '@/components/member-dialog'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
-import { deleteGift, getMemberBySlug, listGifts, moveGift } from '@/lib/db'
-import { initials } from '@/lib/format'
+import { XmasFrame } from '@/components/xmas-frame'
+import { deleteGift, deleteMember, getMemberBySlug, listGifts, moveGift } from '@/lib/db'
 import type { Gift, Member } from '@/lib/types'
+
+const GIFT_SPANS = [
+  'sm:col-span-2 sm:row-span-2',
+  '',
+  '',
+  'sm:row-span-2',
+  '',
+  '',
+  'sm:col-span-2',
+  '',
+  '',
+  'sm:row-span-2',
+  '',
+  'sm:col-span-2',
+] as const
 
 export default function MemberList() {
   const { slug = '' } = useParams()
+  const navigate = useNavigate()
   const [member, setMember] = useState<Member | null>(null)
   const [gifts, setGifts] = useState<Gift[]>([])
   const [loading, setLoading] = useState(true)
@@ -24,6 +48,7 @@ export default function MemberList() {
   const [editingGift, setEditingGift] = useState<Gift | null>(null)
   const [deletingGift, setDeletingGift] = useState<Gift | null>(null)
   const [memberDialogOpen, setMemberDialogOpen] = useState(false)
+  const [deletingMember, setDeletingMember] = useState(false)
   const { requestAdmin } = useAdmin()
 
   const load = useCallback(async () => {
@@ -82,119 +107,148 @@ export default function MemberList() {
     }
   }
 
+  const handleDeleteMember = async () => {
+    if (!member) return
+    try {
+      await deleteMember(member.id)
+      toast.success(`${member.name} eliminado`)
+      setDeletingMember(false)
+      navigate('/')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo eliminar')
+    }
+  }
+
   if (loading) {
     return (
-      <div className="flex min-h-svh items-center justify-center">
-        <Loader2Icon className="text-muted-foreground size-6 animate-spin" />
+      <div className="xmas-shell flex min-h-svh flex-col items-center justify-center gap-4">
+        <XmasFrame />
+        <Loader2Icon className="size-8 animate-spin text-xmas-cream/80" />
+        <p className="font-script text-3xl text-xmas-cream/90">Preparando los regalos...</p>
       </div>
     )
   }
 
   if (notFound || !member) {
     return (
-      <div className="mx-auto flex min-h-svh max-w-md flex-col items-center justify-center gap-3 px-4 text-center">
-        <p className="text-lg font-medium">Esta lista no existe</p>
-        <p className="text-muted-foreground text-sm">
-          Revisa el link o{' '}
-          <Link to="/" className="underline underline-offset-4">
-            vuelve al inicio
-          </Link>
-          .
-        </p>
+      <div className="xmas-shell flex min-h-svh flex-col items-center justify-center px-6 text-center">
+        <XmasFrame />
+        <div className="relative z-10 flex max-w-md flex-col items-center gap-4">
+          <TreePineIcon className="size-12 text-xmas-cream/75" strokeWidth={1.2} />
+          <h1 className="font-script text-[clamp(2.8rem,8vw,4.5rem)] leading-[0.9] text-xmas-cream">
+            Esta ventanita no existe
+          </h1>
+          <p className="text-sm text-xmas-cream/75">
+            Revisá el link o volvé al inicio para elegir otra lista.
+          </p>
+          <Button asChild className="mt-1">
+            <Link to="/">
+              <ArrowLeftIcon />
+              Volver al inicio
+            </Link>
+          </Button>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <Button asChild variant="ghost" size="sm">
-          <Link to="/">
-            <ArrowLeftIcon />
-            Todas las listas
-          </Link>
-        </Button>
-        <ThemeToggle />
-      </div>
+    <div className="xmas-shell">
+      <XmasFrame />
 
-      <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="bg-muted flex size-14 shrink-0 items-center justify-center rounded-full text-2xl">
-            {member.emoji ?? initials(member.name)}
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Regalos de {member.name}
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              {gifts.length} {gifts.length === 1 ? 'regalo' : 'regalos'} en la lista
-            </p>
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-10 pb-16 sm:px-10 sm:pt-14">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-2">
+          <Button asChild variant="ghost" size="sm" className="rounded-full">
+            <Link to="/">
+              <ArrowLeftIcon />
+              Todas las listas
+            </Link>
+          </Button>
+
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <CopyButton value={shareUrl} label="Copiar link" />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void requestAdmin().then((ok) => ok && setMemberDialogOpen(true))}
+            >
+              <PencilIcon />
+              Editar nombre
+            </Button>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={`Eliminar a ${member.name}`}
+              className="text-destructive hover:text-destructive"
+              onClick={() => void requestAdmin().then((ok) => ok && setDeletingMember(true))}
+            >
+              <Trash2Icon />
+            </Button>
+            <Button onClick={() => void openCreate()} className="rounded-full px-4">
+              <PlusIcon />
+              Regalo
+            </Button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <CopyButton value={shareUrl} label="Copiar link" />
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-label="Editar integrante"
-            onClick={() => void requestAdmin().then((ok) => ok && setMemberDialogOpen(true))}
-          >
-            <PencilIcon />
-          </Button>
-          <Button onClick={openCreate}>
-            <PlusIcon />
-            Regalo
-          </Button>
-        </div>
-      </header>
-
-      {gifts.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-16 text-center">
-          <p className="font-medium">Esta lista todavia esta vacia</p>
-          <p className="text-muted-foreground text-sm">
-            Agrega el primer regalo que le gustaria recibir.
+        <header className="mx-auto mb-10 flex max-w-3xl flex-col items-center text-center">
+          <div className="xmas-medallion">
+            <GiftIcon className="size-7 text-xmas-ink" strokeWidth={1.5} />
+          </div>
+          <p className="xmas-eyebrow mt-4">Lista de regalos</p>
+          <h1 className="font-script mt-4 text-[clamp(2.6rem,6.8vw,5rem)] leading-[0.9] text-balance text-xmas-cream drop-shadow-[0_3px_0_rgba(80,5,16,0.3)]">
+            Los regalos de {member.name}
+          </h1>
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-xmas-cream/80">
+            <SnowflakeIcon className="size-3.5" />
+            {gifts.length} {gifts.length === 1 ? 'regalo' : 'regalos'} para esta Navidad
           </p>
-          <Button onClick={openCreate}>
-            <PlusIcon />
-            Agregar regalo
-          </Button>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {gifts.map((gift, index) => (
-            <div key={gift.id} className="relative">
+        </header>
+
+        {gifts.length === 0 ? (
+          <div className="xmas-panel mx-auto flex max-w-xl flex-col items-center gap-3 px-6 py-14 text-center">
+            <TreePineIcon className="size-10 text-xmas-red" strokeWidth={1.4} />
+            <div>
+              <p className="font-serif-display text-xl font-semibold">
+                Esta lista todavía está vacía
+              </p>
+              <p className="mt-1 text-sm text-xmas-ink/65">
+                Agregá el primer regalo que le gustaría recibir.
+              </p>
+            </div>
+            <Button onClick={() => void openCreate()} className="mt-1">
+              <PlusIcon />
+              Agregar regalo
+            </Button>
+          </div>
+        ) : (
+          <div className="grid auto-rows-[380px] grid-flow-row-dense grid-cols-1 gap-3 sm:auto-rows-[340px] sm:grid-cols-2 sm:gap-4 lg:auto-rows-[330px] lg:grid-cols-3">
+            {gifts.map((gift, index) => (
               <GiftCard
+                key={gift.id}
                 gift={gift}
+                dayNumber={index + 1}
+                large={GIFT_SPANS[index % GIFT_SPANS.length].includes('row-span-2')}
+                className={GIFT_SPANS[index % GIFT_SPANS.length]}
                 onEdit={() => void openEdit(gift)}
                 onDelete={() => setDeletingGift(gift)}
+                onMoveUp={() => void handleMove(gift, -1)}
+                onMoveDown={() => void handleMove(gift, 1)}
+                canMoveUp={index > 0}
+                canMoveDown={index < gifts.length - 1}
               />
-              {gifts.length > 1 ? (
-                <div className="absolute top-2 left-2 flex gap-1">
-                  <Button
-                    variant="secondary"
-                    size="icon-xs"
-                    aria-label="Subir en la lista"
-                    disabled={index === 0}
-                    onClick={() => void handleMove(gift, -1)}
-                  >
-                    ↑
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="icon-xs"
-                    aria-label="Bajar en la lista"
-                    disabled={index === gifts.length - 1}
-                    onClick={() => void handleMove(gift, 1)}
-                  >
-                    ↓
-                  </Button>
-                </div>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+
+        <footer className="mt-14 flex flex-col items-center gap-1 text-center">
+          <p className="font-script text-4xl text-xmas-cream">¡Feliz Navidad!</p>
+          <p className="xmas-eyebrow flex items-center gap-1.5">
+            <SnowflakeIcon className="size-3" />
+            Los cambios se guardan al instante
+          </p>
+        </footer>
+      </div>
 
       <GiftDialog
         open={dialogOpen}
@@ -220,10 +274,13 @@ export default function MemberList() {
         onConfirm={() => void handleDeleteGift()}
       />
 
-      <footer className="text-muted-foreground mt-10 flex items-center justify-center gap-1 text-xs">
-        <Trash2Icon className="size-3" />
-        <span>Los cambios se guardan al instante.</span>
-      </footer>
+      <ConfirmDelete
+        open={deletingMember}
+        onOpenChange={setDeletingMember}
+        title={`Eliminar a ${member.name}?`}
+        description="Se borra su lista y todos sus regalos. No se puede deshacer."
+        onConfirm={() => void handleDeleteMember()}
+      />
     </div>
   )
 }

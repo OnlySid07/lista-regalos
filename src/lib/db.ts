@@ -29,27 +29,156 @@ function saveLocal(state: LocalState): void {
   localStorage.setItem(LS_KEY, JSON.stringify(state))
 }
 
+type SeedGift = {
+  title: string
+  price: number
+  note?: string
+  url?: string
+}
+
+type SeedMember = {
+  name: string
+  slug: string
+  emoji: string
+  gifts: SeedGift[]
+}
+
+/**
+ * Datos de ejemplo para que la vista previa no arranque vacía.
+ * Solo se usan cuando todavía no hay nada guardado en localStorage.
+ */
+const DEMO: SeedMember[] = [
+  {
+    name: 'Jamelith',
+    slug: 'jamelith',
+    emoji: '🦌',
+    gifts: [
+      { title: 'Set de skincare', price: 180000, note: 'Rutina de noche, piel mixta' },
+      { title: 'Pijama navideña', price: 120000, note: 'Talla M, algodón suave' },
+      { title: 'Audífonos Bluetooth', price: 320000, note: 'Con cancelación de ruido' },
+      { title: 'Vela aromática', price: 65000, note: 'Vainilla y canela' },
+      { title: 'Libro Cien años de soledad', price: 89900, note: 'Edición ilustrada' },
+      { title: 'Bolso tejido', price: 150000, note: 'Color crema' },
+      { title: 'Taza térmica', price: 95000, note: 'Para el café de la oficina' },
+      { title: 'Perfume floral', price: 260000, note: 'Notas de jazmín' },
+      { title: 'Bufanda de lana', price: 85000, note: 'Roja o crema' },
+      { title: 'Set de tés', price: 70000, note: 'Infusiones navideñas' },
+      { title: 'Organizador de escritorio', price: 110000, note: 'Madera clara' },
+      { title: 'Bata de baño', price: 130000, note: 'Suave, talla S/M' },
+      { title: 'Collar de plata', price: 210000, note: 'Cadena corta' },
+      { title: 'Bocinas portátiles', price: 240000, note: 'Para las reuniones' },
+    ],
+  },
+  {
+    name: 'Josue',
+    slug: 'josue',
+    emoji: '🎅',
+    gifts: [
+      { title: 'Auriculares inalámbricos', price: 320000, note: 'Para trabajar con música' },
+      { title: 'Teclado mecánico', price: 280000, note: 'Switches cafés' },
+      { title: 'Café de origen', price: 55000, note: 'Grano entero, tueste medio' },
+      { title: 'Mochila para portátil', price: 190000, note: 'Negra, 15 pulgadas' },
+      { title: 'Chocolatinas surtidas', price: 45000, note: 'Caja navideña' },
+      { title: 'Sudadera con capota', price: 160000, note: 'Talla L' },
+    ],
+  },
+  {
+    name: 'Mamá',
+    slug: 'mama',
+    emoji: '🍪',
+    gifts: [
+      { title: 'Juego de sartenes', price: 350000, note: 'Antiaderentes' },
+      { title: 'Orquídea blanca', price: 90000, note: 'Con matera de cerámica' },
+      { title: 'Cobija de invierno', price: 140000, note: 'Gris perla' },
+      { title: 'Libro de recetas', price: 75000, note: 'Cocina colombiana' },
+      { title: 'Set de velas', price: 60000, note: 'Aromas frutales' },
+    ],
+  },
+  {
+    name: 'Papá',
+    slug: 'papa',
+    emoji: '🎄',
+    gifts: [
+      { title: 'Herramienta multiuso', price: 170000, note: 'Para el garaje' },
+      { title: 'Camisa de lino', price: 130000, note: 'Talla M, azul' },
+      { title: 'Whisky de reserva', price: 290000, note: 'Botella de 750 ml' },
+      { title: 'Billetera de cuero', price: 95000, note: 'Marrón oscuro' },
+    ],
+  },
+  {
+    name: 'Abuela',
+    slug: 'abuela',
+    emoji: '🕯️',
+    gifts: [
+      { title: 'Chal de lana', price: 110000, note: 'Color vino' },
+      { title: 'Álbum de fotos', price: 80000, note: 'Para las fotos de la familia' },
+      { title: 'Set de cremas', price: 70000, note: 'Manos y cuerpo' },
+    ],
+  },
+  {
+    name: 'Sofía',
+    slug: 'sofia',
+    emoji: '⭐',
+    gifts: [
+      { title: 'Set de acuarelas', price: 85000, note: 'Con pinceles y papel' },
+      { title: 'Mochila escolar', price: 120000, note: 'Estampado de estrellas' },
+      { title: 'Rompecabezas 1000 piezas', price: 60000, note: 'Paisaje nevado' },
+      { title: 'Patineta', price: 220000, note: 'Casco incluido' },
+      { title: 'Diario con candado', price: 45000, note: 'Portada roja' },
+    ],
+  },
+  {
+    name: 'Lucas',
+    slug: 'lucas',
+    emoji: '🧦',
+    gifts: [
+      { title: 'Balón de fútbol', price: 95000, note: 'Talla 5' },
+      { title: 'Bloques de construcción', price: 140000, note: 'Set de 500 piezas' },
+      { title: 'Cuento de dinosaurios', price: 50000, note: 'Tapa dura' },
+      { title: 'Pijama de navidad', price: 85000, note: 'Talla 8 años' },
+    ],
+  },
+  {
+    name: 'Familia',
+    slug: 'familia',
+    emoji: '🎁',
+    gifts: [
+      { title: 'Cena de Navidad', price: 400000, note: 'Pollo, tamales y postres' },
+      { title: 'Juego de mesa', price: 110000, note: 'Para jugar todos' },
+    ],
+  },
+]
+
 function seedLocal(): LocalState {
   const now = new Date().toISOString()
-  const josueId = crypto.randomUUID()
-  const state: LocalState = {
-    members: [
-      { id: josueId, slug: 'josue', name: 'Josue', emoji: '🎁', createdAt: now },
-    ],
-    gifts: [
-      {
+  const members: Member[] = []
+  const gifts: Gift[] = []
+
+  for (const person of DEMO) {
+    const memberId = crypto.randomUUID()
+    members.push({
+      id: memberId,
+      slug: person.slug,
+      name: person.name,
+      emoji: person.emoji,
+      createdAt: now,
+    })
+    person.gifts.forEach((item, position) => {
+      gifts.push({
         id: crypto.randomUUID(),
-        memberId: josueId,
-        title: 'Ejemplo: Auriculares inalámbricos',
-        url: null,
-        price: 120000,
-        note: 'Pegá el link del producto y la imagen se carga sola.',
+        memberId,
+        title: item.title,
+        url: item.url ?? null,
+        price: item.price,
+        note: item.note ?? null,
         imageUrl: null,
-        position: 0,
+        position,
         createdAt: now,
-      },
-    ],
+      })
+    })
   }
+
+  const state: LocalState = { members, gifts }
   saveLocal(state)
   return state
 }
